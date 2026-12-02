@@ -1,0 +1,18 @@
+{
+  "ignorePatterns": [
+    {
+      "pattern": "^https://github.com/DenisVJR1/optima-browser/releases/latest$"
+    }
+  ],
+  "replacementPatterns": [
+    {
+      "pattern": "^https://github.com/DenisVJR1/optima-browser/releases/latest$",
+      "replacement": "https://github.com/DenisVJR1/optima-browser/releases"
+    }
+  ],
+  "timeout": "10s",
+  "aliveStatusCodes": [200, 206],
+  "retryOn429": true,
+  "retryCount": 3,
+  "fallbackRetryDelay": "5s"
+}

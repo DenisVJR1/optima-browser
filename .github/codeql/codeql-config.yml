@@ -1,0 +1,14 @@
+name: "Optima Browser CodeQL Config"
+
+# Paths to include in analysis
+paths:
+  - "OptimaBrowser"
+paths-ignore:
+  - "OptimaBrowser/bin"
+  - "OptimaBrowser/obj"
+  - "OptimaBrowser/publish"
+
+# Custom queries (optional - can add security-extended later)
+queries:
+  - uses: security-extended
+  - uses: security-and-quality
