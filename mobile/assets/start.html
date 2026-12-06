@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Optima</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(160deg, #10142a 0%, #0e1220 45%, #131a33 100%);
+    color: #e8ecf6;
+    overflow-x: hidden;
+  }
+  .blob {
+    position: fixed; border-radius: 50%; filter: blur(70px); opacity: .35; z-index: 0;
+    animation: drift 14s ease-in-out infinite alternate;
+  }
+  .b1 { width: 260px; height: 260px; background: #4d90fe; top: -60px; left: -40px; }
+  .b2 { width: 300px; height: 300px; background: #35e2d0; bottom: -80px; right: -60px; animation-delay: -6s; }
+  @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(30px, 40px) scale(1.15); } }
+  .wrap { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; padding: 40px 20px 32px; }
+  .logo {
+    text-align: center; font-size: 64px; line-height: 1;
+    background: linear-gradient(135deg, #35e2d0, #4d90fe);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-weight: 300; user-select: none;
+  }
+  .brand { text-align: center; letter-spacing: 6px; text-transform: uppercase; font-size: 13px;
+    color: #8a93a8; margin: 10px 0 30px; }
+  .searchbox {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(27, 33, 54, .65); border: 1px solid rgba(255,255,255,.09);
+    border-radius: 28px; padding: 13px 20px; backdrop-filter: blur(12px);
+    box-shadow: 0 8px 30px rgba(0,0,0,.35);
+  }
+  .searchbox span { color: #35e2d0; font-size: 18px; }
+  .searchbox input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: #e8ecf6; font-size: 16px; min-width: 0;
+  }
+  .searchbox input::placeholder { color: #8a93a8; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; margin-top: 30px; }
+  .tile {
+    background: rgba(27, 33, 54, .55); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px; padding: 14px 8px; text-align: center; cursor: pointer;
+    backdrop-filter: blur(10px); transition: transform .15s ease, border-color .15s ease;
+  }
+  .tile:active { transform: scale(.95); border-color: #35e2d0; }
+  .tile .g { font-size: 22px; margin-bottom: 6px;
+    background: linear-gradient(135deg, #35e2d0, #4d90fe);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .tile .n { font-size: 11.5px; color: #c3cade; }
+  .section { margin-top: 34px; }
+  .section h3 { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #8a93a8; margin-bottom: 12px; }
+  .link {
+    display: block; padding: 11px 16px; margin-bottom: 8px; border-radius: 14px;
+    background: rgba(27, 33, 54, .5); border: 1px solid rgba(255,255,255,.07);
+    color: #dfe5f2; text-decoration: none; font-size: 14px; cursor: pointer;
+  }
+  .link:active { border-color: #35e2d0; }
+  .link .u { display: block; font-size: 11px; color: #8a93a8; margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stats { margin-top: 30px; text-align: center; font-size: 12px; color: #8a93a8; }
+  .stats b { color: #35e2d0; }
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<div class="wrap">
+  <div class="logo">Ω</div>
+  <div class="brand">Optima Browser</div>
+
+  <div class="searchbox">
+    <span>⌕</span>
+    <input id="q" type="search" placeholder="Пошук або адреса (префікси: g, ddg, w, gh, y…)">
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="section" id="recentSection" style="display:none">
+    <h3>Нещодавні сайти</h3>
+    <div id="recent"></div>
+  </div>
+
+  <div class="stats">Блокування реклами та трекерів активне · заблоковано <b id="blocked">…</b></div>
+</div>
+<script>
+var tiles = [
+  ["Bing", "b"], ["Google", "g"], ["DuckDuckGo", "ddg"], ["Ecosia", "e"],
+  ["Brave Search", "br"], ["Qwant", "qw"], ["Startpage", "sp"], ["Yahoo", "yh"],
+  ["Mojeek", "mj"], ["Wikipedia (UA)", "w"], ["YouTube", "y"], ["GitHub", "gh"]
+];
+var glyphs = ["β", "α", "δ", "ε", "β", "λ", "σ", "ψ", "μ", "ω", "▶", "Σ"];
+var box = document.getElementById("tiles");
+for (var i = 0; i < tiles.length; i++) {
+  (function (name, prefix, glyph) {
+    var d = document.createElement("div");
+    d.className = "tile";
+    d.innerHTML = '<div class="g">' + glyph + '</div><div class="n">' + name + '</div>';
+    d.onclick = function () { Optima.open(prefixUrl(prefix)); };
+    box.appendChild(d);
+  })(tiles[i][0], tiles[i][1], glyphs[i % glyphs.length]);
+}
+function prefixUrl(prefix) {
+  var map = {
+    b: "https://www.bing.com", g: "https://www.google.com",
+    ddg: "https://duckduckgo.com", e: "https://www.ecosia.org",
+    br: "https://search.brave.com", qw: "https://www.qwant.com",
+    sp: "https://www.startpage.com", yh: "https://search.yahoo.com",
+    mj: "https://www.mojeek.com", w: "https://uk.wikipedia.org",
+    y: "https://www.youtube.com", gh: "https://github.com"
+  };
+  return map[prefix];
+}
+var q = document.getElementById("q");
+q.addEventListener("keydown", function (ev) {
+  if (ev.key === "Enter" && q.value.trim()) {
+    Optima.search(q.value.trim());
+  }
+});
+function esc(s) {
+  var d = document.createElement("div");
+  d.textContent = s == null ? "" : s;
+  return d.innerHTML;
+}
+try {
+  var recent = JSON.parse(Optima.recent());
+  if (recent && recent.length) {
+    var r = document.getElementById("recent");
+    for (var j = 0; j < recent.length; j++) {
+      (function (item) {
+        var a = document.createElement("a");
+        a.className = "link";
+        a.innerHTML = esc(item.t) + '<span class="u">' + esc(item.u) + '</span>';
+        a.onclick = function () { Optima.open(item.u); };
+        r.appendChild(a);
+      })(recent[j]);
+    }
+    document.getElementById("recentSection").style.display = "block";
+  }
+} catch (e) { }
+try { document.getElementById("blocked").textContent = Optima.blockStats(); } catch (e) { }
+try { document.getElementById("q").placeholder = "Пошук у " + Optima.defaultEngine() + " або адреса"; } catch (e) { }
+</script>
+</body>
+</html>
