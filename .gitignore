@@ -11,3 +11,6 @@ publish/
 # Windows
 Thumbs.db
 Desktop.ini
+
+# Mobile build
+mobile/build/
