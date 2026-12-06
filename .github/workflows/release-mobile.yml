@@ -1,0 +1,41 @@
+name: Build and publish mobile release
+
+on:
+  push:
+    tags:
+      - 'mobile-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Ensure Android SDK components
+        run: |
+          sdkmanager --install "build-tools;34.0.0" "platforms;android-34" > /dev/null
+          yes | sdkmanager --licenses > /dev/null || true
+
+      - name: Build APK
+        run: ./mobile/build_apk.sh
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            mobile/releases/OptimaBrowser-mobile-v1.0.apk \
+            --target "${{ github.sha }}" \
+            --title "Optima Browser Mobile ${{ github.ref_name }}" \
+            --generate-notes
